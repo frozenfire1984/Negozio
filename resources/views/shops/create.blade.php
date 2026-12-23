@@ -1,9 +1,11 @@
 <x-main-layout>
-    <div>
+    <div class="stack">
+        <h1 class="page-title">Добавить новый магазин</h1>
+        
         <form class="form-container" method="POST" action="{{ route('shops.store') }}">
             <fieldset class="form-fieldset">
                 
-                <legend class="form-fieldset__title">Новый магазин</legend>
+                <legend class="form-fieldset__title">Создать</legend>
                 
                 @csrf
                 

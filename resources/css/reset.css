@@ -7,6 +7,9 @@
 /**:not(dialog) {
 	margin: 0;
 }*/
+body {
+	margin: 0;
+}
 
 /* 3. Enable keyword animations */
 @media (prefers-reduced-motion: no-preference) {

@@ -1,6 +1,12 @@
 <x-main-layout>
     <div class="stack">
-        <a class="btn" href="{{ route('shops.create') }}">Создать магазин</a>
+        <div class="top-wrapper top-wrapper_align-center">
+            <h1 class="page-title top-wrapper__page-title">Список магазинов</h1>
+            
+            <div class="btn-group top-wrapper__actions">
+                <a class="btn" href="{{ route('shops.create') }}">+ Добавить магазин</a>
+            </div>
+        </div>
         
         @if(session('success'))
             <div class="flash-msg">{{ session('success') }}</div>

@@ -14,13 +14,45 @@ a:not(.btn) {
 }
 
 .page-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
   font-size: 1.1rem;
-  margin-block: 1em;
+  margin-block: 1em 0;
   padding-bottom: 1em;
   border-bottom: 1px var(--color-pale) solid;
 
   b, strong {
     font-weight: 900;
+  }
+
+  &__btn {
+
+  }
+
+  &__label {
+    font-weight: 500;
+
+    @media screen and (max-width: 575px) {
+      display: none;
+    }
+  }
+
+  &__name {
+    display: inline-block;
+    font-style: italic;
+
+    @media screen and (min-width: 576px) {
+      quotes: "«" "»";
+
+      &::before {
+        content: open-quote;
+      }
+
+      &::after {
+        content: close-quote;
+      }
+    }
   }
 }
 
@@ -36,6 +68,7 @@ a:not(.btn) {
   flex-direction: column;
   gap: .75rem;
   padding-left: 1rem;
+  margin-block: 0;
 
   &_min-gap {
     gap: .2rem;
@@ -55,12 +88,13 @@ a:not(.btn) {
 
 .dl-flex {
   @extend .btn-group;
-  margin-top: 0;
+  margin-block: 0;
 }
 
 .btn {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: .3em;
   background-color: var(--color-accent);
   border: 1px var(--color-accent) solid;
@@ -70,6 +104,7 @@ a:not(.btn) {
   width: fit-content;
   cursor: pointer;
   text-decoration: none;
+  text-align: center;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: background-color var(--dur) linear;
@@ -87,6 +122,14 @@ a:not(.btn) {
     &:hover, &:active {
       background-color: var(--color-pale);
     }
+  }
+
+  &_sm {
+    font-size: .8rem;
+  }
+
+  &_fullsize {
+    flex: 1;
   }
 
   svg {

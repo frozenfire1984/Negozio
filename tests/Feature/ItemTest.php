@@ -79,7 +79,7 @@ class ItemTest extends TestCase
             'note' => 'See expiration date'
         ]);
 
-        $response->assertRedirect(route('items.index', $list->id));
+        $response->assertRedirect(route('shopping-lists.show', $list->id));
     }
 
     #[TestDox('Edit item and see it in details page')]
@@ -148,7 +148,7 @@ class ItemTest extends TestCase
             'note' => 'Check cracks'
         ]);
 
-        $response->assertRedirect(route('items.index', $list->id));
+        $response->assertRedirect(route('shopping-lists.show', $list->id));
     }
 
     #[TestDox('User create item and transfer him to another list')]
@@ -188,9 +188,9 @@ class ItemTest extends TestCase
             'note' => 'See expiration date'
         ]);
 
-        $response->assertRedirect(route('items.show', $item->id));
+        $response->assertRedirect(route('shopping-lists.show', $list_2->id));
 
-        $response = $this->actingAs($user)->get(route('items.index', $list_2->id));
+        $response = $this->actingAs($user)->get(route('shopping-lists.show', $list_2->id));
         $response->assertStatus(200);
         $response->assertSee('Shopping list for Maxi shop');
         $response->assertSee('Milk');

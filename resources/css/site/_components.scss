@@ -21,3 +21,50 @@
     font-weight: bold;
   }
 }
+
+.top-wrapper {
+  display: grid;
+  justify-content: space-between;
+  align-items: start;
+  gap: .5rem 1rem;
+  margin-top: 1em;
+  padding-bottom: 1em;
+  border-bottom: 1px var(--color-pale) solid;
+
+  &_align-center {
+    align-items: center;
+  }
+
+  &__page-title {
+    margin-block: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+
+    @media screen and (min-width: 576px) {
+      grid-column: 1 / 2;
+    }
+  }
+
+  &__actions {
+    margin-top: 0;
+
+    @media screen and (min-width: 576px) {
+      grid-row: 1 / -1;
+      grid-column: 2 / 3;
+    }
+  }
+
+  &__shop {
+    font-size: .9rem;
+
+    @media screen and (min-width: 576px) {
+      grid-row: span 1;
+      grid-column: 1 / 2;
+    }
+  }
+
+  @media screen and (min-width: 576px) {
+    //display: flex;
+    //flex-wrap: wrap;
+  }
+}

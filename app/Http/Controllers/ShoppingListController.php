@@ -22,7 +22,7 @@ class ShoppingListController extends Controller
     public function show(string $id)
     {
         $list = ShoppingList::findOrFail($id);
-        $items = Item::where('shopping_list_id', $list->id)->latest()->take(5)->get();
+        $items = Item::where('shopping_list_id', $list->id)->get();
 
         Gate::authorize('show', $list);
 

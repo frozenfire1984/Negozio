@@ -1,6 +1,7 @@
 <x-main-layout>
-    <h1 class="page-title">Товар <em>"{{ $item->name }}"</em></h1>
-    <form class="form-container" method="POST" action="{{ route('items.update', ['id' => $item->id ]) }}">
+    <div class="stack">
+        <h1 class="page-title">Товар <em>"{{ $item->name }}"</em></h1>
+        <form class="form-container" method="POST" action="{{ route('items.update', ['id' => $item->id ]) }}">
         @method('PUT')
         @csrf
         <fieldset class="form-fieldset">
@@ -36,4 +37,5 @@
             </div>
         </fieldset>
     </form>
+    </div>
 </x-main-layout>

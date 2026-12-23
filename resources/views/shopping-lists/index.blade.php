@@ -1,9 +1,11 @@
 <x-main-layout>
     <div class="stack">
-        <h1 class="page-title">Списки</h1>
-        
-        <div class="btn-group">
-            <a class="btn" href="{{ route('shopping-lists.create') }}">Создать новый список покупок</a>
+        <div class="top-wrapper top-wrapper_align-center">
+            <h1 class="page-title top-wrapper__page-title">Списки</h1>
+            
+            <div class="btn-group top-wrapper__actions">
+                <a class="btn" href="{{ route('shopping-lists.create') }}">+ Создать новый список</a>
+            </div>
         </div>
         
         @if(session('success'))

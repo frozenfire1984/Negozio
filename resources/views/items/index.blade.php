@@ -9,6 +9,8 @@
         
         <hr>
         
+        <p style="color: red;">Служебная страница! Потом будет удалена!</p>
+        
         @if(session('success'))
             <div class="flash-msg">{{ session('success') }}</div>
         @endif

@@ -1,6 +1,11 @@
 <x-main-layout>
     <div class="stack">
-        <h1 class="page-title">Удалить <em>"{{ $item->name }}"</em>?</h1>
+        <h1 class="page-title">
+            <span class="page-title__content">
+                <span class="page-title__label">Удалить</span>
+                <span class="page-title__name">{{ $item->name }}</span>?
+            </span>
+        </h1>
         
         <form method="POST" action="{{ route('items.destroy', ['id' => $item->id]) }}">
             @csrf

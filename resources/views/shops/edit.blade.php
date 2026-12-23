@@ -1,16 +1,21 @@
 <x-main-layout>
-    <div>
+    <div class="stack">
+        <h1 class="page-title">
+            <span class="page-title__label">Редактировать магазин</span>
+            <span class="page-title__name">{{ $shop->name }}</span>
+        </h1>
+        
         <form class="form-container " method="POST" action="{{ route('shops.update', ['id' => $shop->id]) }}">
             @method('PUT')
             
             <fieldset class="form-fieldset">
                 
-                <legend class="form-fieldset__title">Редактировать магазин</legend>
+                <legend class="form-fieldset__title">Редактировать</legend>
                 
                 @csrf
                 
                 <div class="form-row">
-                    <label for="name">Имя</label>
+                    <label for="name">Название</label>
                     <input class="form-input" type="text" name="name" id="name" value="{{ old('name', $shop->name ?? '') }}"  />
                     
                     @error('name')
@@ -19,7 +24,7 @@
                 </div>
                 
                 <div class="form-row">
-                    <label for="display_name">Отображаемое имя</label>
+                    <label for="display_name">Отображаемое название</label>
                     <input class="form-input" type="text" name="display_name" id="display_name" value="{{ old('display_name', $shop->display_name ?? '') }}" />
                     
                     @error('display_name')

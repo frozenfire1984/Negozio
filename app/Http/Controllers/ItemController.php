@@ -70,7 +70,10 @@ class ItemController extends Controller
             'note' => $request->note,
             'shopping_list_id' => $shopping_list_id,
         ]);
-        return redirect()->route('items.index', ['shopping_list_id' => $shopping_list_id ])->with('success', 'товар "' . $request->name . '" успешно добавлен');
+
+        return redirect()->route('shopping-lists.show', $list->id)->with('success', 'товар "' . $request->name . '" успешно добавлен');
+        //return redirect()->route('items.index', ['shopping_list_id' => $shopping_list_id ])->with('success', 'товар "' . $request->name . '" успешно
+        // добавлен');
     }
 
     public function edit(string $id)
@@ -107,7 +110,7 @@ class ItemController extends Controller
             'name' => $request->name,
             'note' => $request->note,
         ]);
-        return redirect()->route('items.index', ['shopping_list_id' => $list->id ])->with('success', 'товар "' . $request->name . '" успешно обновлен');
+        return redirect()->route('shopping-lists.show', $list->id)->with('success', 'товар "' . $request->name . '" успешно обновлен');
     }
 
     public function transfer(string $id)
@@ -153,9 +156,8 @@ class ItemController extends Controller
 успешно перенесен из списка "{$old_list->name}"
 в список "{$new_list->name}"
 MSG;
-        return redirect()
-            ->route('items.show', ['id' => $item->id ])
-            ->with('success', $sus_msg_text );
+
+        return redirect()->route('shopping-lists.show', $new_list->id)->with('success', $sus_msg_text);
     }
 
 

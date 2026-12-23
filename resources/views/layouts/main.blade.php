@@ -14,10 +14,18 @@
         @vite(['resources/css/site/index.scss'])
     </head>
     <body>
-        <x-layout.header />
+        @auth
+            <x-layout.header />
+        @endauth
         <main class="main">
             <div class="container">
+                @auth
                 {{ $slot }}
+                @else
+                    <div class="guest-index">
+                        <a class="btn btn_fullsize" href="{{ route('login') }}">Войти</a>
+                    </div>
+                @endauth
             </div>
         </main>
         <x-layout.footer />
