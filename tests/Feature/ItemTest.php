@@ -236,8 +236,8 @@ class ItemTest extends TestCase
     }
 
 
-    #[TestDox('Attacker dont see alien items list and dont see his create page')]
-    public function test_attacker_dont_see_alien_items_list_and_dont_see_his_create_page(): void
+    #[TestDox('Attacker dont see alien items list')]
+    public function test_attacker_dont_see_alien_items_list(): void
     {
         $user = User::factory()->create();
         $list = ShoppingList::factory()->create([
@@ -249,14 +249,25 @@ class ItemTest extends TestCase
         $response = $this->actingAs($userAttacker)->get(route('items.index', $list->id));
         $response->assertStatus(403);
         $response->assertDontSee('Shopping list for Lidl shop');
+    }
 
+    #[TestDox('Attacker dont see alien item create page')]
+    public function test_attacker_dont_see_alien_item_create_page(): void
+    {
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $userAttacker = User::factory()->create();
         $response = $this->actingAs($userAttacker)->get(route('items.create', $list->id));
         $response->assertStatus(403);
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont see alien item and dont get edit and delete page')]
-    public function test_attacker_dont_see_alien_item_and_dont_get_edit_and_delete_page(): void
+    #[TestDox('Attacker dont see alien item')]
+    public function test_attacker_dont_see_alien_item(): void
     {
         $user = User::factory()->create();
         $list = ShoppingList::factory()->create([
@@ -274,11 +285,47 @@ class ItemTest extends TestCase
         $response = $this->actingAs($userAttacker)->get(route('items.show', $item->id));
         $response->assertStatus(403);
         $response->assertDontSee('Shopping list for Lidl shop');
+    }
+
+
+    #[TestDox('Attacker dont see edit page of alien item')]
+    public function test_attacker_dont_see_edit_page_of_alien_item(): void
+    {
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $item = Item::factory()->create([
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $userAttacker = User::factory()->create();
 
         $response = $this->actingAs($userAttacker)->get(route('items.edit', $item->id));
         $response->assertStatus(403);
         $response->assertDontSee('Shopping list for Lidl shop');
+    }
 
+    #[TestDox('Attacker dont see delete page of alien item')]
+    public function test_attacker_dont_see_delete_page_of_alien_item(): void
+    {
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $item = Item::factory()->create([
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $userAttacker = User::factory()->create();
         $response = $this->actingAs($userAttacker)->get(route('items.delete', $item->id));
         $response->assertStatus(403);
         $response->assertDontSee('Shopping list for Lidl shop');
@@ -372,5 +419,110 @@ class ItemTest extends TestCase
             'name' => 'Milk',
             'note' => 'See expiration date'
         ]);
+    }
+
+
+    #[TestDox('Attacker dont see alien item transfer page')]
+    public function test_attacker_dont_see_alien_item_transfer_page(): void
+    {
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $item = Item::factory()->create([
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $userAttacker = User::factory()->create();
+        $response = $this->actingAs($userAttacker)->get(route('items.transfer', $item->id));
+        $response->assertStatus(403);
+        $response->assertDontSee('Shopping list for Lidl shop');
+    }
+
+    #[TestDox('Attacker dont move alien item to own list')]
+    public function test_attacker_dont_move_alien_item_to_own_list(): void
+    {
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $item = Item::factory()->create([
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $userAttacker = User::factory()->create();
+        $listOfAttacker = ShoppingList::factory()->create([
+            'user_id' => $userAttacker->id,
+            'name' => 'Shopping list of attacker',
+        ]);
+
+        $response = $this->actingAs($userAttacker)->put(route('items.transfer_update', $item->id),
+            [
+                'new_shopping_list_id' => $listOfAttacker->id,
+            ]);
+
+        $response->assertStatus(403);
+
+        $this->assertDatabaseHas('items', [
+            'id' => $item->id,
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $response = $this->actingAs($user)->get(route('items.index', $list->id));
+        $response->assertStatus(200);
+        $response->assertSee('Shopping list for Lidl shop');
+        $response->assertSee('Milk');
+    }
+
+    #[TestDox('User dont move own item to alien list')]
+    public function test_user_dont_move_own_item_to_alien_list(): void
+    {
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $item = Item::factory()->create([
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $otherUser = User::factory()->create();
+        $listOfOtherUser = ShoppingList::factory()->create([
+            'user_id' => $otherUser->id,
+            'name' => 'Shopping list of attacker',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('items.transfer_update', $item->id),
+            [
+                'new_shopping_list_id' => $listOfOtherUser->id,
+            ]);
+
+        $response->assertStatus(302);
+        $response->assertSessionHasErrors('new_shopping_list_id');
+
+        $this->assertDatabaseHas('items', [
+            'id' => $item->id,
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $response = $this->actingAs($user)->get(route('items.index', $list->id));
+        $response->assertStatus(200);
+        $response->assertSee('Shopping list for Lidl shop');
+        $response->assertSee('Milk');
     }
 }
