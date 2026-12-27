@@ -1,6 +1,12 @@
 <x-main-layout>
     <div class="stack">
-        <h1 class="page-title">Товар <em>"{{ $item->name }}"</em></h1>
+        <h1 class="page-title">
+            <a class="btn btn_wire page-title__btn" href="{{ route('items.show', ['id' => $item->id]) }}">←</a>
+            <span class="page-title__content">
+                <span class="page-title__label">Товар</span>
+                <span class="page-title__name">{{ $item->name }}</span>
+            </span>
+        </h1>
         <form class="form-container" method="POST" action="{{ route('items.update', ['id' => $item->id ]) }}">
         @method('PUT')
         @csrf
@@ -33,7 +39,7 @@
             
             <div class="btn-group">
                 <button class="btn" type="submit">Сохранить</button>
-                <a class="btn btn_wire" href="{{ url()->previous() }}">Отмена</a>
+                <a class="btn btn_wire" href="{{ route('items.show', ['id' => $item->id]) }}">Отмена</a>
             </div>
         </fieldset>
     </form>

@@ -1,6 +1,11 @@
 <x-main-layout>
     <div class="stack">
-        <h1 class="page-title">Создать новый список покупок</h1>
+        <h1 class="page-title">
+            @if(rtrim(request()->header('referer') ?? '', '/') !== rtrim(route('home'), '/'))
+                <a class="btn btn_wire page-title__btn" href="{{ route('shopping-lists.index') }}">←</a>
+            @endif
+            Создать новый список покупок
+        </h1>
         <form class="form-container" method="POST" action="{{ route('shopping-lists.store') }}">
             @csrf
             <fieldset class="form-fieldset">
@@ -49,7 +54,12 @@
                 
                 <div class="btn-group">
                     <button class="btn" type="submit">Создать</button>
-                    <a class="btn btn_wire" href="{{ url()->previous() }}">Отмена</a>
+                    
+                    @if(rtrim(request()->header('referer') ?? '', '/') === rtrim(route('home'), '/'))
+                        <a class="btn btn_wire" href="{{ route('home') }}">Отмена</a>
+                    @else
+                        <a class="btn btn_wire" href="{{ route('shopping-lists.index') }}">Отмена</a>
+                    @endif
                 </div>
             </fieldset>
         </form>

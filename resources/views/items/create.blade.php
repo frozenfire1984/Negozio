@@ -1,6 +1,12 @@
 <x-main-layout>
     <div class="stack">
-        <h1 class="page-title">Новый товар для списка <em>"{{ $list->name }}"</em></h1>
+        <h1 class="page-title">
+            <a class="btn btn_wire page-title__btn" href="{{ route('shopping-lists.show', ['id' => $list->id]) }}">←</a>
+            <span class="page-title__content">
+                <span class="page-title__label">Новый товар для списка</span>
+                <span class="page-title__name">{{ $list->name }}</span>
+            </span>
+        </h1>
         <form class="form-container" method="POST" action="{{ route('items.store', ['shopping_list_id' => $list->id ]) }}">
             @csrf
             <fieldset class="form-fieldset">
@@ -30,7 +36,7 @@
                 
                 <div class="btn-group">
                     <button class="btn" type="submit">Создать товар</button>
-                    <a class="btn btn_wire" href="{{ url()->previous() }}">Отмена</a>
+                    <a class="btn btn_wire" href="{{ route('shopping-lists.show', ['id' => $list->id]) }}">Отмена</a>
                 </div>
             </fieldset>
         </form>

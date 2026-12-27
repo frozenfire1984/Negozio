@@ -8,3 +8,7 @@
     max-width: 300px;
   }
 }
+
+.welcome-index {
+  @extend .guest-index
+}

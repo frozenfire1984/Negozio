@@ -6,6 +6,9 @@
         "build": "vite build",
         "dev": "vite",
 		"test": "./vendor/bin/phpunit --testdox --filter \"ShoppingListTest|ShopTest|ItemTest\"",
+		"test_list": "./vendor/bin/phpunit --testdox --filter \"ShoppingListTest\"",
+		"test_shop": "./vendor/bin/phpunit --testdox --filter \"ShopTest\"",
+		"test_item": "./vendor/bin/phpunit --testdox --filter \"ItemTest\"",
 		"test_all": "./vendor/bin/phpunit --testdox"
     },
     "devDependencies": {

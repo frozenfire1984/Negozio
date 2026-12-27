@@ -95,8 +95,11 @@ class ShoppingListController extends Controller
 
         Gate::authorize('delete', $list);
 
+        $related_items = Item::where('shopping_list_id', $list->id)->get();
+
         return view('shopping-lists.delete', [
             'list' => $list,
+            'related_items' => $related_items
         ]);
     }
 
@@ -106,6 +109,12 @@ class ShoppingListController extends Controller
         $list_name = $list->name;
 
         Gate::authorize('delete', $list);
+
+        $has_items = Item::where('shopping_list_id', $list->id)->exists();
+
+        if ($has_items) {
+            return redirect()->route('shopping-lists.delete', $list->id)->with('warning', 'Список покупок "' . $list_name . '" не может быть удален!');
+        }
 
         $list->delete();
 

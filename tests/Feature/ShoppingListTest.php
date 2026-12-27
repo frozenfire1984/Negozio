@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Item;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
@@ -133,7 +134,10 @@ class ShoppingListTest extends TestCase
         $response->assertSee('Shopping list for Lidl shop');
 
         $response = $this->actingAs($user)->get(route('shopping-lists.delete', $list->id));
-        $response->assertSee('<button class="btn" type="submit">Удалить</button>', false);
+        $this->assertMatchesRegularExpression(
+            '/<button class="btn" type="submit"\s*>Удалить<\/button>/',
+            $response->getContent()
+        );
 
         $response = $this->actingAs($user)->delete(route('shopping-lists.destroy', $list->id));
         $response->assertRedirect(route('shopping-lists.index'));
@@ -152,6 +156,45 @@ class ShoppingListTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertDontSee('Shopping list for Lidl shop');
+    }
+
+    #[TestDox('User cannot delete a list that contains items')]
+    public function test_user_cannot_delete_a_list_that_contains_items(): void
+    {
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $item = Item::factory()->create([
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
+
+        $response = $this->actingAs($user)->get(route('shopping-lists.delete', $list->id));
+        $response->assertStatus(200);
+        $response->assertSee('Milk');
+        $response->assertSee('В этом списке находятся товары.');
+        $response->assertSee('<button class="btn" type="submit" disabled>Удалить</button>', false);
+
+        $response = $this->actingAs($user)->delete(route('shopping-lists.destroy', $list->id));
+        $response->assertRedirect(route('shopping-lists.delete', $list->id));
+        $response->assertSessionHas('warning');
+
+        $this->assertDatabaseHas('shopping_lists', [
+            'user_id' => $user->id,
+            'id' => $list->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $this->assertDatabaseHas('items', [
+            'id' => $item->id,
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+            'note' => 'See expiration date'
+        ]);
     }
 
     #[TestDox('Attacker don\'t see alien shopping list')]

@@ -1,8 +1,11 @@
 <x-main-layout>
     <div class="stack">
         <h1 class="page-title">
-            <span class="page-title__label">Редактировать магазин</span>
-            <span class="page-title__name">{{ $shop->name }}</span>
+            <a class="btn btn_wire page-title__btn" href="{{ route('shops.show', ['id' => $shop->id]) }}">←</a>
+            <span class="page-title__content">
+                <span class="page-title__label">Редактировать магазин</span>
+                <span class="page-title__name">{{ $shop->name }}</span>
+            </span>
         </h1>
         
         <form class="form-container " method="POST" action="{{ route('shops.update', ['id' => $shop->id]) }}">
@@ -43,7 +46,7 @@
                 
                 <div class="btn-group">
                     <button class="btn" type="submit">Сохранить</button>
-                    <a class="btn btn_wire" href="{{ route('shops.index') }}">Отмена</a>
+                    <a class="btn btn_wire" href="{{ route('shops.show', ['id' => $shop->id]) }}">Отмена</a>
                 </div>
             </fieldset>
         </form>

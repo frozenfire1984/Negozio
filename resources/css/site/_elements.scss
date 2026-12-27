@@ -30,6 +30,10 @@ a:not(.btn) {
 
   }
 
+  &__content {
+
+  }
+
   &__label {
     font-weight: 500;
 
@@ -76,6 +80,10 @@ a:not(.btn) {
 
   li::marker {
     color: var(--color-accent);
+  }
+
+  li:has(.btn) {
+    list-style: none;
   }
 }
 
@@ -132,6 +140,12 @@ a:not(.btn) {
     flex: 1;
   }
 
+  &[disabled] {
+    pointer-events: none;
+    filter: grayscale(100%);
+    opacity: .5;
+  }
+
   svg {
     flex-shrink: 0;
     width: .9em;
@@ -147,6 +161,12 @@ a:not(.btn) {
   background-color: var(--bg);
   color: var(--color-accent-dark);
   font-size: .9rem;
+
+  &_warning {
+    --bg: color-mix(in srgb, var(--color-warning) 10%, transparent);
+    border: 1px var(--color-warning) solid;
+    color: var(--color-warning-dark);
+  }
 }
 
 hr {
