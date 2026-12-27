@@ -117,9 +117,6 @@ class ShopController extends Controller
         $confirmed_list_ids = $request->input('confirmed_list_ids', []);
         sort($confirmed_list_ids);
 
-        debug($confirmed_list_ids);
-        debug($related_lists_id);
-
         if ($related_lists_id !== $confirmed_list_ids) {
             return redirect()->route('shops.delete', $shop->id)->with('success',
                 'Список связанных с этим магазином списков покупок изменился. Проверьте его и подтвердите удаление ещё раз');

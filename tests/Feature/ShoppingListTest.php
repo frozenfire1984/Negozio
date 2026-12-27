@@ -31,8 +31,8 @@ class ShoppingListTest extends TestCase
         $this->assertDatabaseCount('shopping_lists', 0);
     }
 
-    #[TestDox('User create list and see this list in page')]
-    public function test_user_create_list_and_see_this_list_in_page(): void
+    #[TestDox('Create list and see it in page')]
+    public function test_create_list_and_see_it_in_page(): void
     {
         $user = User::factory()->create();
         ShoppingList::factory()->create([
@@ -45,8 +45,8 @@ class ShoppingListTest extends TestCase
         $response->assertSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('User create list by post and check them in DB')]
-    public function test_user_create_list_by_post_and_check_them_in_db(): void
+    #[TestDox('Create list by post and check it in DB')]
+    public function test_create_list_by_post_and_check_it_in_db(): void
     {
         $user = User::factory()->create();
 
@@ -65,8 +65,8 @@ class ShoppingListTest extends TestCase
         $response->assertRedirect(route('shopping-lists.index'));
     }
 
-    #[TestDox('User create list, edit them and see them in page')]
-    public function test_user_create_list_edit_them_and_see_them_in_page(): void
+    #[TestDox('Edit list and see it in page')]
+    public function test_edit_list_and_see_it_in_page(): void
     {
         $user = User::factory()->create();
         $list = ShoppingList::factory()->create([
@@ -78,6 +78,9 @@ class ShoppingListTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Shopping list for Lidl shop');
 
+        $response = $this->actingAs($user)->get(route('shopping-lists.edit', $list->id));
+        $response->assertSee('<button class="btn" type="submit">Сохранить</button>', false);
+
         $list->update([
             'name' => 'Shopping list for Maxi shop',
         ]);
@@ -87,8 +90,8 @@ class ShoppingListTest extends TestCase
         $response->assertSee('Shopping list for Maxi shop');
     }
 
-    #[TestDox('User create list, edit them by put and check them in DB')]
-    public function test_user_create_list_edit_them_by_put_and_check_them_id_db(): void
+    #[TestDox('Edit list by put and check it in DB')]
+    public function test_edit_list_by_put_and_check_it_id_db(): void
     {
         $user = User::factory()->create();
         $list = ShoppingList::factory()->create([
@@ -116,8 +119,8 @@ class ShoppingListTest extends TestCase
         $response->assertRedirect(route('shopping-lists.show', $list->id));
     }
 
-    #[TestDox('User create list and remove them')]
-    public function test_user_create_list_and_remove_them(): void
+    #[TestDox('Remove list')]
+    public function test_remove_list(): void
     {
         $user = User::factory()->create();
         $list = ShoppingList::factory()->create([
@@ -128,6 +131,9 @@ class ShoppingListTest extends TestCase
         $response = $this->actingAs($user)->get('/shopping-lists');
         $response->assertStatus(200);
         $response->assertSee('Shopping list for Lidl shop');
+
+        $response = $this->actingAs($user)->get(route('shopping-lists.delete', $list->id));
+        $response->assertSee('<button class="btn" type="submit">Удалить</button>', false);
 
         $response = $this->actingAs($user)->delete(route('shopping-lists.destroy', $list->id));
         $response->assertRedirect(route('shopping-lists.index'));
@@ -148,7 +154,7 @@ class ShoppingListTest extends TestCase
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont see alien shopping list')]
+    #[TestDox('Attacker don\'t see alien shopping list')]
     public function test_attacker_dont_see_alien_shopping_list(): void
     {
         $user = User::factory()->create();
@@ -164,7 +170,7 @@ class ShoppingListTest extends TestCase
     }
 
 
-    #[TestDox('Attacker dont see edit page of alien shopping list')]
+    #[TestDox('Attacker don\'t see edit page of alien shopping list')]
     public function test_attacker_dont_see_edit_page_of_alien_shopping_list(): void
     {
         $user = User::factory()->create();
@@ -179,7 +185,7 @@ class ShoppingListTest extends TestCase
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont see confirm delete page of alien shopping list')]
+    #[TestDox('Attacker don\'t see confirm delete page of alien shopping list')]
     public function test_attacker_dont_see_confirm_delete_page_of_alien_shopping_list(): void
     {
         $user = User::factory()->create();
@@ -194,7 +200,7 @@ class ShoppingListTest extends TestCase
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont edit alien shopping list')]
+    #[TestDox('Attacker don\'t edit alien shopping list')]
     public function test_attacker_dont_edit_alien_shopping_list(): void
     {
         $user = User::factory()->create();
@@ -271,7 +277,6 @@ class ShoppingListTest extends TestCase
             ]);
         $response->assertSessionHasErrors('shop_id');
         $this->assertDatabaseCount('shopping_lists', 0);
-
     }
 
     #[TestDox('Attacker don\'t assign alien shop while edit shopping list')]

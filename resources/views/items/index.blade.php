@@ -9,7 +9,7 @@
         
         <hr>
         
-        <p style="color: red;">Служебная страница! Потом будет удалена!</p>
+        <p style="color: red;">Служебная страница! Потом будет удалена или использована для групповых операций!</p>
         
         @if(session('success'))
             <div class="flash-msg">{{ session('success') }}</div>

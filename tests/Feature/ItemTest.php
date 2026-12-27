@@ -14,7 +14,35 @@ class ItemTest extends TestCase
 {
     use RefreshDatabase;
 
-    #[TestDox('Create item and see it in list page')]
+    #[TestDox('Unauthorized user try to get item, but get redirect to login page')]
+    public function test_unauthorized_user_redirect_to_login(): void
+    {
+
+        $user = User::factory()->create();
+        $list = ShoppingList::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Shopping list for Lidl shop',
+        ]);
+
+        $item = Item::factory()->create([
+            'shopping_list_id' => $list->id,
+            'name' => 'Milk',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('items.show', $item->id));
+        $response->assertStatus(200);
+        $response->assertSee('Shopping list for Lidl shop');
+        $response->assertSee('Milk');
+
+        $this->post(route('logout'));
+        $this->assertGuest();
+
+        $response = $this->get(route('items.show', $item->id));
+        $response->assertRedirect(route('login'));
+    }
+
+
+    #[TestDox('Create item and see it in list page (this page is deprecated)')]
     public function test_create_item_and_see_it_in_list_page(): void
     {
         $user = User::factory()->create();
@@ -29,6 +57,8 @@ class ItemTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->get(route('items.index', $list->id));
+        /* items.index page deprecated. Further was removed or used for others operations */
+
         $response->assertStatus(200);
         $response->assertSee('Shopping list for Lidl shop');
         $response->assertSee('Milk');
@@ -103,6 +133,8 @@ class ItemTest extends TestCase
         $response->assertSee('Milk');
         $response->assertSee('See expiration date');
 
+        $response = $this->actingAs($user)->get(route('items.edit', $item->id));
+        $response->assertSee('<button class="btn" type="submit">Сохранить</button>', false);
 
         $item->update([
             'name' => 'Eggs',
@@ -151,8 +183,8 @@ class ItemTest extends TestCase
         $response->assertRedirect(route('shopping-lists.show', $list->id));
     }
 
-    #[TestDox('User create item and transfer him to another list')]
-    public function test_create_item_and_transfer_it_to_another_list(): void
+    #[TestDox('Transfer item to another list')]
+    public function test_transfer_item_it_to_another_list(): void
     {
         $user = User::factory()->create();
         $list_1 = ShoppingList::factory()->create([
@@ -176,6 +208,9 @@ class ItemTest extends TestCase
         $response->assertSee('Shopping list for Lidl shop');
         $response->assertSee('Milk');
 
+        $response = $this->actingAs($user)->get(route('items.transfer', $item->id));
+        $response->assertSee('<button class="btn" type="submit">Перенести</button>', false);
+
         $response = $this->actingAs($user)->put(route('items.transfer_update', $item->id),
             [
                 'new_shopping_list_id' => $list_2->id,
@@ -196,8 +231,8 @@ class ItemTest extends TestCase
         $response->assertSee('Milk');
     }
 
-    #[TestDox('Create item and remove it')]
-    public function test_create_item_and_remove_it(): void
+    #[TestDox('Remove item')]
+    public function test_remove_item(): void
     {
         $user = User::factory()->create();
         $list = ShoppingList::factory()->create([
@@ -216,8 +251,11 @@ class ItemTest extends TestCase
         $response->assertSee('Shopping list for Lidl shop');
         $response->assertSee('Milk');
 
+        $response = $this->actingAs($user)->get(route('items.delete', $item->id));
+        $response->assertSee('<button class="btn" type="submit">Удалить товар</button>', false);
+
         $response = $this->actingAs($user)->delete(route('items.destroy', $item->id));
-        $response->assertRedirect(route('items.index', $list->id));
+        $response->assertRedirect(route('shopping-lists.show', $list->id));
 
         $this->assertDatabaseMissing('items', [
             'id' => $item->id,
@@ -225,7 +263,7 @@ class ItemTest extends TestCase
 
         $this->app['session']->forget('success');
 
-        $response = $this->actingAs($user)->get(route('items.index', $list->id));
+        $response = $this->actingAs($user)->get(route('shopping-lists.show', $list->id));
 
         $response->assertViewHas('items', function ($items) use ($item) {
             return ! $items->contains('id', $item->id);
@@ -236,7 +274,7 @@ class ItemTest extends TestCase
     }
 
 
-    #[TestDox('Attacker dont see alien items list')]
+    #[TestDox('Attacker don\'t see alien items list (this page is deprecated)')]
     public function test_attacker_dont_see_alien_items_list(): void
     {
         $user = User::factory()->create();
@@ -247,11 +285,13 @@ class ItemTest extends TestCase
 
         $userAttacker = User::factory()->create();
         $response = $this->actingAs($userAttacker)->get(route('items.index', $list->id));
+        /* items.index page deprecated. Further was removed or used for others operations */
+
         $response->assertStatus(403);
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont see alien item create page')]
+    #[TestDox('Attacker don\'t see alien item create page')]
     public function test_attacker_dont_see_alien_item_create_page(): void
     {
         $user = User::factory()->create();
@@ -266,7 +306,7 @@ class ItemTest extends TestCase
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont see alien item')]
+    #[TestDox('Attacker don\'t see alien item')]
     public function test_attacker_dont_see_alien_item(): void
     {
         $user = User::factory()->create();
@@ -288,7 +328,7 @@ class ItemTest extends TestCase
     }
 
 
-    #[TestDox('Attacker dont see edit page of alien item')]
+    #[TestDox('Attacker don\'t see edit page of alien item')]
     public function test_attacker_dont_see_edit_page_of_alien_item(): void
     {
         $user = User::factory()->create();
@@ -310,7 +350,7 @@ class ItemTest extends TestCase
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont see delete page of alien item')]
+    #[TestDox('Attacker don\'t see delete page of alien item')]
     public function test_attacker_dont_see_delete_page_of_alien_item(): void
     {
         $user = User::factory()->create();
@@ -331,7 +371,7 @@ class ItemTest extends TestCase
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont create item in alien list')]
+    #[TestDox('Attacker don\'t create item in alien list')]
     public function test_attacker_dont_create_item_in_alien_list(): void
     {
         $user = User::factory()->create();
@@ -342,24 +382,16 @@ class ItemTest extends TestCase
 
         $userAttacker = User::factory()->create();
 
-        /*$listOfAttacker = ShoppingList::factory()->create([
-            'user_id' => $userAttacker->id,
-            'name' => 'Shopping list of attacker',
-        ]);*/
-
         $response = $this->actingAs($userAttacker)->post(route('items.store', $list->id),
             [
                 'name' => 'Item of attacker',
-                //'shopping_list_id' => $list->id,
             ]);
 
-        //$response->assertSessionHasErrors('shopping_list_id');
         $response->assertStatus(403);
         $this->assertDatabaseCount('items', 0);
     }
 
-
-    #[TestDox('Attacker dont edit alien item')]
+    #[TestDox('Attacker don\'t edit alien item')]
     public function test_attacker_dont_edit_alien_item(): void
     {
         $user = User::factory()->create();
@@ -392,7 +424,7 @@ class ItemTest extends TestCase
         ]);
     }
 
-    #[TestDox('Attacker dont remove alien item')]
+    #[TestDox('Attacker don\'t remove alien item')]
     public function test_attacker_dont_remove_alien_item(): void
     {
         $user = User::factory()->create();
@@ -422,7 +454,7 @@ class ItemTest extends TestCase
     }
 
 
-    #[TestDox('Attacker dont see alien item transfer page')]
+    #[TestDox('Attacker don\'t see alien item transfer page')]
     public function test_attacker_dont_see_alien_item_transfer_page(): void
     {
         $user = User::factory()->create();
@@ -443,7 +475,7 @@ class ItemTest extends TestCase
         $response->assertDontSee('Shopping list for Lidl shop');
     }
 
-    #[TestDox('Attacker dont move alien item to own list')]
+    #[TestDox('Attacker don\'t move alien item to own list')]
     public function test_attacker_dont_move_alien_item_to_own_list(): void
     {
         $user = User::factory()->create();
@@ -479,12 +511,19 @@ class ItemTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->get(route('items.index', $list->id));
+        /* items.index page deprecated. Further was removed or used for others operations */
+        $response->assertStatus(200);
+        $response->assertSee('Shopping list for Lidl shop');
+        $response->assertSee('Milk');
+
+
+        $response = $this->actingAs($user)->get(route('shopping-lists.show', $list->id));
         $response->assertStatus(200);
         $response->assertSee('Shopping list for Lidl shop');
         $response->assertSee('Milk');
     }
 
-    #[TestDox('User dont move own item to alien list')]
+    #[TestDox('User don\'t move own item to alien list')]
     public function test_user_dont_move_own_item_to_alien_list(): void
     {
         $user = User::factory()->create();

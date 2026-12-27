@@ -31,8 +31,8 @@ class ShopTest extends TestCase
         $this->assertDatabaseCount('shops', 0);
     }
 
-    #[TestDox('User create shop and see this shop in page')]
-    public function test_user_create_shop_and_see_this_shop_in_page(): void
+    #[TestDox('Create shop and see it in page')]
+    public function test_create_shop_and_see_it_in_page(): void
     {
         $user = User::factory()->create();
         Shop::factory()->create([
@@ -41,13 +41,13 @@ class ShopTest extends TestCase
             'display_name' => 'Maxi near my home'
         ]);
 
-        $response = $this->actingAs($user)->get('/shops');
+        $response = $this->actingAs($user)->get(route('shops.index'));
         $response->assertStatus(200);
         $response->assertSee('Maxi near my home');
     }
 
-    #[TestDox('User create shop by post and check shop in DB')]
-    public function test_user_create_shop_by_post_and_check_them_in_db(): void
+    #[TestDox('Create shop by post and check shop in DB')]
+    public function test_create_shop_by_post_and_check_them_in_db(): void
     {
         $user = User::factory()->create();
 
@@ -68,8 +68,8 @@ class ShopTest extends TestCase
         $response->assertRedirect(route('shops.index'));
     }
 
-    #[TestDox('User create shop, edit them and see them in page')]
-    public function test_user_create_shop_edit_them_and_see_them_in_page(): void
+    #[TestDox('Edit shop and see it in page')]
+    public function test_edit_shop_and_see_it_in_page(): void
     {
         $user = User::factory()->create();
         $shop = Shop::factory()->create([
@@ -79,22 +79,25 @@ class ShopTest extends TestCase
             'address' => 'Gagarinova street 5',
         ]);
 
-        $response = $this->actingAs($user)->get('/shops');
+        $response = $this->actingAs($user)->get(route('shops.index'));
         $response->assertStatus(200);
         $response->assertSee('Maxi near my home');
+
+        $response = $this->actingAs($user)->get(route('shops.edit', $shop->id));
+        $response->assertSee('<button class="btn" type="submit">Сохранить</button>', false);
 
         $shop->update([
             'name' => 'Lidl',
             'display_name' => 'Lidl near my home',
         ]);
 
-        $response = $this->actingAs($user)->get('/shops');
+        $response = $this->actingAs($user)->get(route('shops.index'));
         $response->assertStatus(200);
         $response->assertSee('Lidl near my home');
     }
 
-    #[TestDox('User create shop, edit them by put and check them in DB')]
-    public function test_user_create_shop_edit_them_by_put_and_check_them_id_db(): void
+    #[TestDox('Edit shop by put and check it in DB')]
+    public function test_edit_shop_by_put_and_check_it_db(): void
     {
         $user = User::factory()->create();
         $shop = Shop::factory()->create([
@@ -126,8 +129,8 @@ class ShopTest extends TestCase
         $response->assertRedirect(route('shops.show', $shop->id));
     }
 
-    #[TestDox('User create shop and remove them')]
-    public function test_user_create_shop_and_remove_them(): void
+    #[TestDox('Remove shop')]
+    public function test_remove_shop(): void
     {
         $user = User::factory()->create();
         $shop = Shop::factory()->create([
@@ -136,9 +139,12 @@ class ShopTest extends TestCase
             'display_name' => 'Maxi near my home',
         ]);
 
-        $response = $this->actingAs($user)->get('/shops');
+        $response = $this->actingAs($user)->get(route('shops.index'));
         $response->assertStatus(200);
         $response->assertSee('Maxi near my home');
+
+        $response = $this->actingAs($user)->get(route('shops.delete', $shop->id));
+        $response->assertSee('<button class="btn" type="submit">Удалить</button>', false);
 
         $response = $this->actingAs($user)->delete(route('shops.destroy', $shop->id));
         $response->assertRedirect(route('shops.index'));
@@ -149,7 +155,7 @@ class ShopTest extends TestCase
 
         $this->app['session']->forget('success');
 
-        $response = $this->actingAs($user)->get('/shops');
+        $response = $this->actingAs($user)->get(route('shops.index'));
 
         $response->assertViewHas('shops', function ($shops) use ($shop) {
             return ! $shops->contains('id', $shop->id);
@@ -159,8 +165,8 @@ class ShopTest extends TestCase
         $response->assertDontSee('Maxi near my home');
     }
 
-    #[TestDox('User remove shop which has related shopping list')]
-    public function test_user_remove_shop_which_has_related_shopping_list(): void
+    #[TestDox('Remove shop which has related shopping list')]
+    public function test_remove_shop_which_has_related_shopping_list(): void
     {
         $user = User::factory()->create();
         $shop = Shop::factory()->create([
@@ -175,8 +181,8 @@ class ShopTest extends TestCase
             'shop_id' => $shop->id,
         ]);
 
-
         $response = $this->actingAs($user)->get(route('shops.delete', $shop->id));
+        $response->assertSee('<button class="btn" type="submit">Удалить</button>', false);
         $response->assertStatus(200);
         $response->assertSee('К этому магазину привязаны следующие списки покупок:');
         $response->assertSee('Shopping list for Lidl shop');
@@ -185,10 +191,9 @@ class ShopTest extends TestCase
             route('shops.destroy', $shop->id),
             ['confirmed_list_ids' => [(string) $list->id]]
         );
+
         $response->assertStatus(302);
         $response->assertRedirect(route('shops.index'));
-
-
 
         $this->assertDatabaseHas('shopping_lists', [
             'id' => $list->id,
@@ -203,7 +208,7 @@ class ShopTest extends TestCase
 
     }
 
-    #[TestDox('Attacker dont see alien shop')]
+    #[TestDox('Attacker don\'t see alien shop')]
     public function test_attacker_dont_see_alien_shop(): void
     {
         $user = User::factory()->create();
@@ -220,7 +225,7 @@ class ShopTest extends TestCase
     }
 
 
-    #[TestDox('Attacker dont see edit page of alien shop')]
+    #[TestDox('Attacker don\'t see edit page of alien shop')]
     public function test_attacker_dont_see_edit_page_of_alien_shop(): void
     {
         $user = User::factory()->create();
@@ -236,7 +241,7 @@ class ShopTest extends TestCase
         $response->assertDontSee('Maxi near my home');
     }
 
-    #[TestDox('Attacker dont see confirm delete page of alien shop')]
+    #[TestDox('Attacker don\'t see confirm delete page of alien shop')]
     public function test_attacker_dont_see_confirm_delete_page_of_alien_shop(): void
     {
         $user = User::factory()->create();
@@ -252,7 +257,7 @@ class ShopTest extends TestCase
         $response->assertDontSee('Maxi near my home');
     }
 
-    #[TestDox('Attacker dont edit alien shop')]
+    #[TestDox('Attacker don\'t edit alien shop')]
     public function test_attacker_dont_edit_alien_shop(): void
     {
         $user = User::factory()->create();

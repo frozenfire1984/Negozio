@@ -1,7 +1,7 @@
 <x-main-layout>
     <div class="stack">
         <h1 class="page-title">
-            <span class="page-title__label">Редактировать магазин</span>
+            <span class="page-title__label">Удалить магазин</span>
             <span class="page-title__name">{{ $shop->name }}</span>
         </h1>
         
@@ -30,15 +30,12 @@
                     <p>Вы точно хотите удалить этот магазин?</p>
                 </div>
                 <hr>
-                <div class="btn-group">
-                    <button form="form-delete" class="btn" type="submit">Удалить</button>
-                    <a class="btn btn_wire" href="{{ url()->previous() }}">Отмена</a>
-                </div>
             @endif
             
-            
+            <div class="btn-group">
+                <button class="btn" type="submit">Удалить</button>
+                <a class="btn btn_wire" href="{{ url()->previous() }}">Отмена</a>
+            </div>
         </form>
-        
-        
     </div>
 </x-main-layout>

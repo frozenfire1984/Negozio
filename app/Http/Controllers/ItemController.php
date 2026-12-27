@@ -188,6 +188,6 @@ MSG;
 
         $item->delete();
 
-        return redirect()->route('items.index', ['shopping_list_id' => $list->id ])->with('success', 'товар "' . $item_name . '" успешно удален');
+        return redirect()->route('shopping-lists.show', $list->id )->with('success', 'товар "' . $item_name . '" успешно удален');
     }
 }

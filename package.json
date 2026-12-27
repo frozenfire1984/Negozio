@@ -4,7 +4,9 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+		"test": "./vendor/bin/phpunit --testdox --filter \"ShoppingListTest|ShopTest|ItemTest\"",
+		"test_all": "./vendor/bin/phpunit --testdox"
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.2",
