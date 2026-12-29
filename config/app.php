@@ -13,8 +13,8 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
-    'version' => '0.1.0-dev',
+    'name' => env('APP_NAME', 'Negozio'),
+    'version' => '0.3.0-alpha',
 
     /*
     |--------------------------------------------------------------------------

@@ -85,6 +85,10 @@ a:not(.btn) {
   li:has(.btn) {
     list-style: none;
   }
+
+  .btn {
+    align-self: start;
+  }
 }
 
 .btn-group {
@@ -100,7 +104,7 @@ a:not(.btn) {
 }
 
 .btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .3em;
@@ -109,7 +113,7 @@ a:not(.btn) {
   color: #fff;
   padding: .5em .7em;
   border-radius: var(--border-radius-sm);
-  width: fit-content;
+  //width: fit-content;
   cursor: pointer;
   text-decoration: none;
   text-align: center;

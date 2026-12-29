@@ -1,0 +1,15 @@
+.entry-actions {
+  flex: 1;
+  align-self: center;
+  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  width: min(100%, 300px);
+  text-align: center;
+
+  &__text-separator {
+    text-transform: uppercase;
+  }
+}
